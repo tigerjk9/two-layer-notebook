@@ -1,0 +1,10 @@
+{
+  "name": "two-layer-notebook",
+  "private": true,
+  "type": "module",
+  "description": "두 겹 공책. 순수 함수(차이 비교, 겹 쌓기, 특징 규칙, 두 줄 자료, 저장, 겹 펼치기 기하)는 node --test로, 화면은 test/e2e.py(Playwright)로 시험한다. 빌드 없음.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "e2e": "python3 test/e2e.py"
+  }
+}

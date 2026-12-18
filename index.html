@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>두 겹 공책</title>
+  <meta name="description" content="아이가 쓴 글 위에 고친 자리를 겹으로 따로 쌓고, 혼자 쓴 글과 나란히 보는 글쓰기 공책">
+  <meta name="theme-color" content="#f1f3f0">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="top">
+    <h1 class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="9" width="20" height="18" rx="1.5" fill="#fff" stroke="#5d6168" stroke-width="1.6"/><rect x="9" y="5" width="18" height="16" rx="1.5" fill="#8fd14f" fill-opacity=".42" stroke="#4d7f1f" stroke-width="1.4"/></svg>두 겹 공책</h1>
+    <nav class="tabs" role="tablist" aria-label="화면">
+      <button role="tab" id="tab-notebook" aria-controls="view-notebook" aria-selected="true">쓰기와 겹</button>
+      <button role="tab" id="tab-solo" aria-controls="view-solo" aria-selected="false" tabindex="-1">도움 없이 쓰기</button>
+      <button role="tab" id="tab-lines" aria-controls="view-lines" aria-selected="false" tabindex="-1">두 줄</button>
+    </nav>
+    <label class="sound"><input type="checkbox" id="sound-toggle" checked> 겹 걷는 소리</label>
+  </header>
+
+  <main id="main">
+    <!-- 1. 쓰기와 겹 -->
+    <section id="view-notebook" class="view" role="tabpanel" aria-labelledby="tab-notebook">
+      <div class="due" id="solo-due" hidden>
+        <p><b>오늘은 도움 없이 한 편 써 볼까요?</b> <span id="due-why"></span></p>
+        <button class="btn small" id="due-go">도움 없이 쓰기</button>
+        <button class="text-btn" id="due-later">다음에</button>
+      </div>
+
+      <div class="nb-layout">
+        <aside class="shelf" aria-labelledby="shelf-h">
+          <div class="shelf-head">
+            <h2 id="shelf-h">공책</h2>
+            <button class="btn small" id="new-entry">새 글</button>
+          </div>
+          <ol class="entry-list" id="entry-list"></ol>
+          <p class="quiet" id="shelf-empty">아직 글이 없어요.</p>
+          <p class="quiet" id="shelf-msg" role="status" aria-live="polite"></p>
+          <div class="shelf-foot">
+            <button class="text-btn" id="sample-btn">보기 글 넣기</button>
+            <button class="text-btn" id="sample-clear" hidden>보기 글 지우기</button>
+            <button class="text-btn" id="export-btn">공책 파일로 내보내기</button>
+            <label class="text-btn file-label">공책 파일 들여오기<input type="file" id="import-file" accept="application/json,.json" class="sr-only"></label>
+          </div>
+        </aside>
+
+        <div class="desk" id="desk">
+          <div class="welcome" id="welcome" hidden>
+            <div class="welcome-text">
+              <h2>아이가 쓴 글을 옮겨 적는 데서 시작해요</h2>
+              <p>틀린 곳도 고치지 않고 그대로 적습니다. 그다음 맞춤법 검사기나 어른이 고친 글을 붙여 넣으면, 고친 자리만 투명한 겹으로 그 위에 쌓여요.</p>
+              <div class="row">
+                <button class="btn" id="welcome-new">새 글 쓰기</button>
+                <button class="text-btn" id="welcome-sample">가상의 한 학기로 먼저 둘러보기</button>
+              </div>
+            </div>
+            <div class="demo" aria-hidden="true">
+              <p class="demo-sheet demo-paper">내일도 놀러 가면 되요</p>
+              <p class="demo-sheet demo-film" data-color="lime"><span class="demo-tag">맞춤법 검사기</span>내일도 놀러 가면 <span class="hit" data-label="돼">되</span>요</p>
+            </div>
+          </div>
+
+          <article class="editor" id="editor" hidden>
+            <div class="title-row">
+              <label class="sr-only" for="entry-title">제목</label>
+              <input id="entry-title" class="title-input" type="text" maxlength="80" placeholder="제목" autocomplete="off">
+              <label class="sr-only" for="entry-date">날짜</label>
+              <input id="entry-date" class="date-input" type="date">
+            </div>
+            <p class="solo-mark" id="solo-mark" hidden>혼자 쓴 글</p>
+
+            <div class="paper-head">
+              <h3 id="paper-label">원문</h3>
+              <div class="seg" id="view-seg" role="group" aria-label="보이는 글" hidden>
+                <button id="seg-top" aria-pressed="true">맨 위 글</button>
+                <button id="seg-orig" aria-pressed="false">원문</button>
+              </div>
+            </div>
+            <textarea id="original" class="paper" rows="6" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
+              aria-labelledby="paper-label" placeholder="아이가 쓴 그대로 옮겨 적어 주세요."></textarea>
+            <div id="flat" class="paper flat" hidden aria-labelledby="paper-label"></div>
+            <p class="paper-note" id="paper-note"></p>
+
+            <section class="block" id="layers-box" aria-labelledby="layers-h">
+              <div class="block-head">
+                <h3 id="layers-h">겹 <span id="layer-count">0</span>장</h3>
+                <button class="btn spread-btn" id="spread-btn" disabled>겹 펼치기</button>
+              </div>
+              <ol class="layer-list" id="layer-list"></ol>
+              <p class="quiet" id="layers-empty">아직 겹이 없어요. 아래에 고친 글을 붙여 넣으면 첫 겹이 생겨요.</p>
+            </section>
+
+            <section class="block" id="add-box" aria-labelledby="add-h">
+              <h3 id="add-h">고친 글 붙이기</h3>
+              <fieldset class="who-pick">
+                <legend>누가 고쳤나요?</legend>
+                <div class="who-row" id="who-row"></div>
+              </fieldset>
+              <label class="field"><span>부르는 이름 <small>예: 엄마, 담임 선생님</small></span><input id="layer-name" type="text" maxlength="40" autocomplete="off"></label>
+              <label class="field"><span>고친 글 전체 <small>지금 맨 위 글이 들어 있어요. 고친 글로 바꿔 넣으세요.</small></span>
+                <textarea id="pasted" rows="5" spellcheck="false" autocomplete="off"></textarea></label>
+              <div class="row">
+                <button class="btn" id="add-layer">겹 붙이기</button>
+                <button class="text-btn" id="pop-layer" disabled>맨 위 겹 떼기</button>
+                <span class="note" id="add-msg" role="status" aria-live="polite"></span>
+              </div>
+            </section>
+
+            <p class="lock-line" id="lock-box" hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>도움 없이 쓴 글에는 고친 겹을 붙이지 않아요.</p>
+
+            <section class="block" aria-labelledby="feat-h">
+              <h3 id="feat-h">규칙으로 센 수</h3>
+              <div class="table-wrap"><table class="feat-table" id="feat-table"></table></div>
+              <ul class="hint-list" id="hint-list"></ul>
+            </section>
+
+            <p class="danger-row"><button class="text-btn danger" id="delete-entry">이 글 지우기</button></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 도움 없이 쓰기 -->
+    <section id="view-solo" class="view" role="tabpanel" aria-labelledby="tab-solo" hidden>
+      <h2>도움 없이 쓰기</h2>
+      <p class="lead">오늘 글은 아무도 고쳐 주지 않아요. 틀려도 괜찮아요.</p>
+      <div class="title-row">
+        <label class="sr-only" for="solo-title">제목</label>
+        <input id="solo-title" class="title-input" type="text" maxlength="80" placeholder="제목" autocomplete="off">
+        <label class="sr-only" for="solo-date">날짜</label>
+        <input id="solo-date" class="date-input" type="date">
+      </div>
+      <label class="sr-only" for="solo-text">혼자 쓰는 글</label>
+      <textarea id="solo-text" class="paper" rows="8" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-describedby="solo-lock"></textarea>
+      <p class="lock-line" id="solo-lock"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>붙여 넣기와 맞춤법 밑줄이 꺼져 있어요. 이 글에는 고친 겹을 붙이지 않아요.</p>
+      <div class="row">
+        <button class="btn" id="solo-save">다 썼어요</button>
+        <span class="note" id="solo-msg" role="status" aria-live="polite"></span>
+      </div>
+      <div class="solo-result" id="solo-result" hidden></div>
+      <h3 class="sub-h">혼자 쓴 글 <small id="solo-next"></small></h3>
+      <ol class="solo-list" id="solo-list"></ol>
+    </section>
+
+    <!-- 3. 두 줄 -->
+    <section id="view-lines" class="view" role="tabpanel" aria-labelledby="tab-lines" hidden>
+      <div class="lines-head">
+        <div>
+          <h2>두 줄</h2>
+          <p class="lead">혼자 쓴 글과 고쳐진 글에서 헷갈린 비율을 특징마다 나란히 그렸어요.</p>
+        </div>
+        <button class="btn" id="print-btn">상담용 한 장 인쇄</button>
+      </div>
+      <div class="charts" id="charts"></div>
+      <p class="quiet" id="lines-empty" hidden>아직 그릴 글이 없어요. 쓰기와 겹에서 글을 적거나 보기 글을 넣어 보세요.</p>
+      <section class="memo" id="summary" aria-labelledby="summary-h">
+        <h3 id="summary-h">상담 메모</h3>
+        <div id="summary-body"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>글은 이 기기 안에만 저장돼요. 어디로도 보내지 않아요.</p>
+  </footer>
+
+  <!-- 겹 펼치기 -->
+  <div class="spread" id="spread" hidden role="dialog" aria-modal="true" aria-labelledby="spread-h" aria-describedby="spread-cap">
+    <div class="spread-top">
+      <h2 id="spread-h">겹 펼치기</h2>
+      <p class="spread-cap" id="spread-cap" aria-live="polite"></p>
+    </div>
+    <div class="stage" id="stage">
+      <div class="pile" id="pile"></div>
+    </div>
+    <div class="spread-actions">
+      <button class="btn" id="peel-btn">맨 위 겹 걷기</button>
+      <button class="ghost-btn" id="cover-btn">다시 덮기</button>
+      <button class="ghost-btn" id="close-spread">닫기</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
