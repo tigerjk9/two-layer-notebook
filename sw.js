@@ -1,6 +1,6 @@
 // 두 겹 공책 서비스 워커: 앱 껍데기를 담아 두고 인터넷 없이도 연다. 아이 글은 여기로 오가지 않는다(IndexedDB에만).
 // 고칠 때마다 VERSION을 올리면 옛 캐시를 지운다. 경로는 모두 상대 경로(하위 경로 배포에서도 동작).
-const VERSION = 'tln-2026-12-18-3';
+const VERSION = 'tln-2026-12-29-1';
 const SHELL = [
   './', './index.html', './style.css', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
