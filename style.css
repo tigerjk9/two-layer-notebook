@@ -277,7 +277,7 @@ textarea.paper { min-height: 8.4em; }
 
 .foot { padding: 18px clamp(14px, 3vw, 32px) 30px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--rule); margin-top: 32px; }
 .foot strong { color: var(--ink); }
-.maker { display: flex; gap: 14px; align-items: flex-start; max-width: 1240px; margin: 0 auto; word-break: keep-all; }
+.maker { display: flex; gap: 14px; align-items: flex-start; max-width: calc(1240px - 2 * clamp(14px, 3vw, 32px)); margin: 0 auto; word-break: keep-all; }
 .maker img { flex: none; border-radius: 50%; }
 .maker-links { display: flex; gap: 6px; }
 .maker-links a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--ink); text-underline-offset: 4px; }
